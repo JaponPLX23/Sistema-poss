@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block titulo %}Usuarios — Alitas Mix{% endblock %}
+{% block contenido %}
+<h1 class="titulo">Usuarios</h1>
+<p class="subtitulo">Solo estos correos pueden entrar con Google — agrega el de cada jefe o mesero y su rol.</p>
+
+<div class="tarjeta" style="margin-bottom:16px;">
+  <div style="display:flex;gap:8px;">
+    <input id="nuevo-email" placeholder="correo@gmail.com">
+    <select id="nuevo-rol">
+      <option value="empleado">Empleado / mesero</option>
+      <option value="administrador">Administrador / jefe</option>
+    </select>
+    <button class="btn btn-primario" onclick="agregarUsuario()">+ Agregar</button>
+  </div>
+  <p id="usuarios-aviso" style="font-size:12px;color:var(--red);margin:8px 0 0;"></p>
+</div>
+
+<div class="tarjeta">
+  <table>
+    <thead><tr><th>Correo</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead>
+    <tbody id="tabla-usuarios"></tbody>
+  </table>
+</div>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='usuarios.js') }}"></script>{% endblock %}

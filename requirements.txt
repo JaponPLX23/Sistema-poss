@@ -1,0 +1,22 @@
+# --- Interfaz gráfica de escritorio ---
+customtkinter==5.2.2
+pillow==11.0.0
+
+# --- Impresora POS (tickets/comandas ESC/POS) ---
+python-escpos==3.1
+
+# --- IA para leer y estructurar pedidos de WhatsApp (Claude) ---
+anthropic==0.40.0
+
+# --- Servidor que recibe los mensajes de WhatsApp (Meta Cloud API) ---
+flask==3.1.3
+requests==2.33.1
+
+# --- Versión web: login con Google (webapp.py) ---
+Authlib==1.3.2
+
+# --- Gráfico de ventas en la pestaña de Reportes ---
+matplotlib==3.10.8
+
+# --- Permite guardar tus claves en un archivo .env en vez de setx ---
+python-dotenv==1.0.1

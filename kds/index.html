@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alitas Mix — Cocina</title>
+<style>
+  :root {
+    --bg: #0A0808;
+    --surface: #161010;
+    --surface-2: #221818;
+    --border: #332424;
+    --text: #F5EDEB;
+    --text-dim: #B3A19D;
+    --red: #E4121C;
+    --red-dark: #B60E16;
+    --amber: #E0A526;
+    --green: #3FA55A;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 28px; border-bottom: 2px solid var(--red);
+    background: var(--surface);
+  }
+  header h1 {
+    margin: 0; font-size: clamp(20px, 2.4vw, 32px); letter-spacing: 0.5px;
+  }
+  header h1 span { color: var(--red); }
+  .header-derecha { display: flex; align-items: center; gap: 20px; }
+  #reloj { font-family: Consolas, monospace; font-size: 22px; color: var(--text-dim); }
+  #contador-wrap {
+    background: var(--red); color: #fff; font-weight: 700;
+    border-radius: 999px; padding: 6px 16px; font-size: 18px;
+  }
+  #estado-conexion { color: var(--amber); font-size: 13px; }
+
+  #grid-pedidos {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 18px; padding: 22px;
+  }
+  .vacio {
+    grid-column: 1 / -1; text-align: center; color: var(--text-dim);
+    font-size: 22px; padding: 80px 20px;
+  }
+
+  .tarjeta {
+    background: var(--surface); border: 2px solid var(--border); border-radius: 14px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    animation: entrada 0.35s ease-out;
+    transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+  .tarjeta.saliendo { opacity: 0; transform: scale(0.94); }
+  @keyframes entrada {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .urgencia-normal { border-color: var(--border); }
+  .urgencia-media { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(224,165,38,0.25); }
+  .urgencia-alta {
+    border-color: var(--red);
+    animation: pulso 1.4s ease-in-out infinite, entrada 0.35s ease-out;
+  }
+  @keyframes pulso {
+    0%, 100% { box-shadow: 0 0 8px 0 rgba(228,18,28,0.35); }
+    50% { box-shadow: 0 0 22px 4px rgba(228,18,28,0.65); }
+  }
+
+  .tarjeta-encabezado { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .pedido-id { font-family: Consolas, monospace; font-size: 22px; font-weight: 700; }
+  .badge-canal, .badge-mesa {
+    font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    background: var(--surface-2); color: var(--text-dim);
+  }
+  .canal-rappi { background: #FF441F; color: #1a0a02; }
+  .canal-whatsapp { background: #25D366; color: #06210f; }
+  .canal-local { background: var(--surface-2); color: var(--text); }
+  .tiempo {
+    margin-left: auto; font-family: Consolas, monospace; font-size: 20px; font-weight: 700;
+    color: var(--text-dim);
+  }
+  .urgencia-media .tiempo { color: var(--amber); }
+  .urgencia-alta .tiempo { color: var(--red); }
+
+  .items { display: flex; flex-direction: column; gap: 8px; }
+  .item { border-top: 1px solid var(--border); padding-top: 8px; }
+  .item:first-child { border-top: none; padding-top: 0; }
+  .item-linea { font-size: 17px; }
+  .item-cant { color: var(--red); font-weight: 700; margin-right: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+  .chip-salsa {
+    font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 999px; color: #0A0808;
+  }
+  .chip-presentacion {
+    font-size: 12px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border);
+    color: var(--text-dim);
+  }
+  .item-nota, .pedido-nota { font-size: 13px; color: var(--amber); }
+  .pedido-nota { border-top: 1px dashed var(--border); padding-top: 8px; }
+
+  .btn-avanzar {
+    margin-top: auto; border: none; border-radius: 10px; padding: 12px;
+    background: var(--red); color: #fff; font-size: 16px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.3px;
+  }
+  .btn-avanzar:hover { background: var(--red-dark); }
+  .btn-avanzar:active { transform: scale(0.98); }
+</style>
+</head>
+<body>
+  <header>
+    <h1>🐔 ALITAS MIX <span>— COCINA</span></h1>
+    <div class="header-derecha">
+      <span id="estado-conexion"></span>
+      <span id="contador-wrap">🔥 <span id="contador">0</span> activos</span>
+      <span id="reloj">--:--:--</span>
+    </div>
+  </header>
+
+  <main id="grid-pedidos">
+    <div class="vacio">Cargando pedidos…</div>
+  </main>
+
+<script>
+  const ESTADO_ACCION = {
+    nuevo: 'Empezar a preparar',
+    en_preparacion: '✓ Marcar listo',
+    listo: '✓ Entregado — quitar',
+  };
+  const CANAL_LABEL = { local: '🧾 MOSTRADOR', rappi: '🛵 RAPPI', whatsapp: '💬 WHATSAPP' };
+  const CANAL_CLASE = { local: 'canal-local', rappi: 'canal-rappi', whatsapp: 'canal-whatsapp' };
+
+  let idsConocidos = new Set();
+  let primeraCarga = true;
+
+  function sonarAlerta() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.type = 'sine';
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.15, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.35);
+    } catch (e) {
+      // Algunos navegadores bloquean audio sin interacción previa del usuario — no pasa nada.
+    }
+  }
+
+  function segundosDesde(fechaISO) {
+    return Math.max(0, Math.floor((new Date() - new Date(fechaISO)) / 1000));
+  }
+
+  function formatoTiempo(fechaISO) {
+    const total = segundosDesde(fechaISO);
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return `${m}:${String(s).padStart(2, '0')}`;
+  }
+
+  function claseUrgencia(fechaISO) {
+    const minutos = segundosDesde(fechaISO) / 60;
+    if (minutos >= 12) return 'urgencia-alta';
+    if (minutos >= 6) return 'urgencia-media';
+    return 'urgencia-normal';
+  }
+
+  function chipSalsaHTML(s) {
+    const texto = s.piezas ? `${s.salsa} ×${s.piezas}` : s.salsa;
+    return `<span class="chip-salsa" style="background:${s.color}">${texto}</span>`;
+  }
+
+  function itemHTML(it) {
+    const chips = (it.salsas || []).map(chipSalsaHTML).join('');
+    const presentacion = it.presentacion ? `<span class="chip-presentacion">${it.presentacion}</span>` : '';
+    const nota = it.notas ? `<div class="item-nota">✎ ${it.notas}</div>` : '';
+    return `
+      <div class="item">
+        <div class="item-linea"><span class="item-cant">${it.cantidad}×</span>${it.producto_nombre}</div>
+        ${chips || presentacion ? `<div class="chips">${chips}${presentacion}</div>` : ''}
+        ${nota}
+      </div>`;
+  }
+
+  function tarjetaHTML(p) {
+    const mesa = p.mesa_nombre ? `<span class="badge-mesa">🍽 ${p.mesa_nombre}</span>` : '';
+    const notaPedido = p.notas ? `<div class="pedido-nota">✎ ${p.notas}</div>` : '';
+    const accion = ESTADO_ACCION[p.estado] || 'Avanzar';
+    return `
+      <div class="tarjeta ${claseUrgencia(p.fecha_hora)}" data-id="${p.id}" data-fecha="${p.fecha_hora}">
+        <div class="tarjeta-encabezado">
+          <span class="pedido-id">#${p.id}</span>
+          <span class="badge-canal ${CANAL_CLASE[p.canal] || ''}">${CANAL_LABEL[p.canal] || p.canal}</span>
+          ${mesa}
+          <span class="tiempo" data-tiempo>${formatoTiempo(p.fecha_hora)}</span>
+        </div>
+        <div class="items">${p.items.map(itemHTML).join('')}</div>
+        ${notaPedido}
+        <button class="btn-avanzar" data-avanzar="${p.id}">${accion}</button>
+      </div>`;
+  }
+
+  function renderizar(pedidos) {
+    const cont = document.getElementById('grid-pedidos');
+    const idsNuevos = new Set(pedidos.map(p => p.id));
+
+    if (!primeraCarga) {
+      for (const p of pedidos) {
+        if (!idsConocidos.has(p.id)) sonarAlerta();
+      }
+    }
+    idsConocidos = idsNuevos;
+    primeraCarga = false;
+
+    document.getElementById('contador').textContent = pedidos.length;
+
+    if (pedidos.length === 0) {
+      cont.innerHTML = '<div class="vacio">No hay pedidos pendientes. Todo al día 🎉</div>';
+      return;
+    }
+    cont.innerHTML = pedidos.map(tarjetaHTML).join('');
+  }
+
+  async function cargarPedidos() {
+    try {
+      const resp = await fetch('/api/cocina/pedidos');
+      const datos = await resp.json();
+      document.getElementById('estado-conexion').textContent = '';
+      renderizar(datos.pedidos);
+    } catch (e) {
+      document.getElementById('estado-conexion').textContent = '⚠ Sin conexión con el servidor';
+    }
+  }
+
+  async function avanzar(id) {
+    const tarjeta = document.querySelector(`.tarjeta[data-id="${id}"]`);
+    if (tarjeta) tarjeta.classList.add('saliendo');
+    try {
+      await fetch(`/api/cocina/pedidos/${id}/avanzar`, { method: 'POST' });
+    } catch (e) {
+      // si falla, el siguiente refresco automático vuelve a mostrar el estado real
+    }
+    setTimeout(cargarPedidos, 350);
+  }
+
+  document.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('[data-avanzar]');
+    if (btn) avanzar(btn.dataset.avanzar);
+  });
+
+  function actualizarRelojes() {
+    document.querySelectorAll('[data-tiempo]').forEach((el) => {
+      const tarjeta = el.closest('.tarjeta');
+      const fecha = tarjeta.dataset.fecha;
+      el.textContent = formatoTiempo(fecha);
+      tarjeta.classList.remove('urgencia-normal', 'urgencia-media', 'urgencia-alta');
+      tarjeta.classList.add(claseUrgencia(fecha));
+    });
+    document.getElementById('reloj').textContent =
+      new Date().toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  cargarPedidos();
+  setInterval(cargarPedidos, 4000);
+  setInterval(actualizarRelojes, 1000);
+</script>
+</body>
+</html>

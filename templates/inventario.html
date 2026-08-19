@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block titulo %}Inventario — Alitas Mix{% endblock %}
+{% block contenido %}
+<div style="display:flex;align-items:center;justify-content:space-between;">
+  <h1 class="titulo" style="margin:0;">Inventario</h1>
+  <button class="btn btn-primario" onclick="enviarWhatsApp()">📲 Enviar inventario por WhatsApp</button>
+</div>
+<p class="subtitulo">Precios, disponibilidad y stock — es el mismo catálogo que usan el POS, Rappi y la IA.</p>
+<p id="whatsapp-resultado" style="font-size:13px;"></p>
+
+<div class="tarjeta" style="margin-bottom:16px;">
+  <div style="font-weight:700;margin-bottom:8px;">Agregar producto</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <select id="nuevo-categoria" style="flex:1;min-width:160px;">
+      {% for c in categorias %}<option value="{{ c.id }}">{{ c.nombre }}</option>{% endfor %}
+    </select>
+    <input id="nuevo-nombre" placeholder="Nombre" style="flex:2;min-width:160px;">
+    <input id="nuevo-precio" placeholder="Precio" style="width:110px;">
+    <input id="nuevo-piezas" placeholder="Piezas alitas (0 si no aplica)" style="width:120px;">
+    <input id="nuevo-codigo" placeholder="Código de barras (opcional)" style="width:150px;">
+    <button class="btn btn-primario" onclick="agregarProducto()">+ Agregar</button>
+  </div>
+  <p id="producto-aviso" style="font-size:12px;color:var(--red);margin:6px 0 0;"></p>
+</div>
+
+<div id="lista-productos"></div>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='inventario.js') }}"></script>{% endblock %}

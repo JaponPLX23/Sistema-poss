@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block titulo %}Cuadre de Caja — Alitas Mix{% endblock %}
+{% block contenido %}
+<h1 class="titulo">Cuadre de Caja</h1>
+<div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px;">
+  <div class="tarjeta" style="flex:1;min-width:280px;">
+    <div style="font-weight:700;margin-bottom:10px;">Cobrado hoy por método de pago</div>
+    <div id="pagos-hoy"></div>
+  </div>
+  <div class="tarjeta" style="flex:1;min-width:280px;">
+    <div style="font-weight:700;margin-bottom:10px;">Registrar cierre de hoy</div>
+    <input id="fondo-inicial" placeholder="Fondo inicial de caja $" style="margin-bottom:8px;">
+    <input id="efectivo-contado" placeholder="Efectivo contado en caja $" style="margin-bottom:8px;">
+    <input id="cuadre-notas" placeholder="Notas (opcional)" style="margin-bottom:8px;">
+    <button class="btn btn-primario" style="width:100%;" onclick="registrarCierre()">Registrar cierre</button>
+    <p id="cuadre-resultado" style="font-size:13px;margin-top:8px;"></p>
+  </div>
+</div>
+<div class="tarjeta">
+  <div style="font-weight:700;margin-bottom:10px;">Historial de cierres</div>
+  <div id="historial-cierres"></div>
+</div>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='cuadre.js') }}"></script>{% endblock %}

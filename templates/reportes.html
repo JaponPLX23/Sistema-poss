@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes — Alitas Mix{% endblock %}
+{% block contenido %}
+<h1 class="titulo">Reportes</h1>
+<div class="grid grid-4" id="tarjetas-resumen" style="margin-bottom:16px;"></div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;">
+  <div class="tarjeta" style="flex:2;min-width:320px;">
+    <div style="font-weight:700;margin-bottom:10px;">Ventas — últimos 7 días</div>
+    <div id="grafico-barras" style="display:flex;align-items:flex-end;gap:10px;height:180px;"></div>
+  </div>
+  <div class="tarjeta" style="flex:1;min-width:220px;">
+    <div style="font-weight:700;margin-bottom:10px;">Más vendidos</div>
+    <div id="mas-vendidos"></div>
+  </div>
+</div>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='reportes.js') }}"></script>{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block titulo %}Nuevo pedido — Alitas Mix{% endblock %}
+{% block contenido %}
+<div id="banner-mesa" class="tarjeta oculto" style="background:var(--red);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;">
+  <span id="banner-mesa-texto" style="font-weight:700;"></span>
+  <button class="btn btn-sm" onclick="quitarMesa()">✕ Quitar mesa</button>
+</div>
+
+<div style="display:flex;gap:20px;align-items:flex-start;">
+  <div style="flex:1.6;min-width:0;">
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <input id="buscador" placeholder="🔍 Nombre o código del producto, y Enter…">
+      <button class="btn" onclick="buscar()">Buscar</button>
+    </div>
+    <div id="resultados-busqueda" class="tarjeta oculto" style="margin-bottom:14px;"></div>
+
+    <div id="categorias" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;"></div>
+    <div id="productos" class="grid grid-auto"></div>
+  </div>
+
+  <div style="flex:1;min-width:320px;position:sticky;top:20px;">
+    <div class="tarjeta">
+      <div style="font-weight:700;font-size:18px;margin-bottom:10px;">Pedido actual</div>
+      <div id="carrito" style="margin-bottom:12px;"></div>
+      <input id="cliente" placeholder="Cliente (opcional)" style="margin-bottom:8px;">
+      <input id="notas" placeholder="Notas del pedido (opcional)" style="margin-bottom:8px;">
+
+      <div id="bloque-pago">
+        <select id="metodo_pago" style="margin-bottom:8px;">
+          {% for m in metodos_pago %}<option value="{{ m }}">{{ m }}</option>{% endfor %}
+        </select>
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input id="propina" placeholder="Propina $">
+          <input id="descuento" placeholder="Descuento $">
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:8px;">
+          <span style="font-size:11px;color:var(--text-faint);align-self:center;">Propina rápida:</span>
+          <button class="btn btn-sm" onclick="propinaSugerida(10)">10%</button>
+          <button class="btn btn-sm" onclick="propinaSugerida(15)">15%</button>
+          <button class="btn btn-sm" onclick="propinaSugerida(20)">20%</button>
+        </div>
+      </div>
+
+      <div style="font-family:Consolas,monospace;font-size:24px;font-weight:700;margin:10px 0;">
+        Total: $<span id="total">0</span>
+      </div>
+      <button class="btn btn-primario" style="width:100%;" id="btn-cobrar" onclick="cobrar()">Cobrar y enviar a cocina</button>
+      <div id="confirmacion" style="color:var(--green);font-size:13px;margin-top:8px;"></div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-salsas" class="modal-fondo oculto">
+  <div class="modal">
+    <h2 id="modal-titulo"></h2>
+    <p id="modal-sub" style="font-size:12px;color:var(--text-dim);"></p>
+    <div id="modal-lista-salsas" style="max-height:180px;overflow-y:auto;margin:10px 0;"></div>
+    <div style="font-weight:700;font-size:13px;margin:10px 0 4px;">Reparte las piezas</div>
+    <div id="modal-reparto"></div>
+    <div style="font-weight:700;font-size:13px;margin:14px 0 4px;">Presentación</div>
+    <div style="display:flex;gap:6px;">
+      <button class="btn" id="btn-banadas" onclick="elegirPresentacion('bañadas')">Bañadas</button>
+      <button class="btn" id="btn-aparte" onclick="elegirPresentacion('aparte')">Salsa aparte</button>
+    </div>
+    <p id="modal-aviso" style="color:var(--amber);font-size:12px;min-height:16px;margin:8px 0;"></p>
+    <button class="btn btn-primario" style="width:100%;" onclick="confirmarSalsas()">Agregar al pedido</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:6px;" onclick="cerrarModalSalsas()">Cancelar</button>
+  </div>
+</div>
+{% endblock %}
+{% block script %}
+<script>const MESA_PENDIENTE = {{ mesa_pendiente | tojson }};</script>
+<script src="{{ url_for('static', filename='pos.js') }}"></script>
+{% endblock %}

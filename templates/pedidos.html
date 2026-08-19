@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block titulo %}Pedidos — Alitas Mix{% endblock %}
+{% block contenido %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+  <h1 class="titulo" style="margin:0;">Pedidos</h1>
+  <div style="display:flex;gap:8px;">
+    <select id="filtro-canal" onchange="cargarPedidos()">
+      <option value="">Todos los canales</option>
+      <option value="local">Mostrador</option>
+      <option value="rappi">Rappi</option>
+      <option value="whatsapp">WhatsApp</option>
+    </select>
+    <select id="filtro-estado" onchange="cargarPedidos()">
+      <option value="activos">Activos</option>
+      <option value="">Todos</option>
+      <option value="entregado">Entregados</option>
+      <option value="cancelado">Cancelados</option>
+      <option value="devuelto">Devueltos</option>
+    </select>
+  </div>
+</div>
+<div id="lista-pedidos"></div>
+
+<div id="modal-devolver" class="modal-fondo oculto">
+  <div class="modal">
+    <h2>Devolver pedido</h2>
+    <p id="devolver-sub" style="font-size:13px;color:var(--text-dim);"></p>
+    <input id="motivo-devolucion" placeholder="¿Por qué se devuelve?" style="margin:10px 0;">
+    <button class="btn btn-primario" style="width:100%;background:var(--red);" onclick="confirmarDevolucion()">Devolver</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:6px;" onclick="cerrarModal('modal-devolver')">Cancelar</button>
+  </div>
+</div>
+
+<div id="modal-cancelar" class="modal-fondo oculto">
+  <div class="modal">
+    <h2>Cancelar pedido</h2>
+    <p id="cancelar-sub" style="font-size:13px;color:var(--text-dim);">Esta acción no se puede deshacer.</p>
+    <button class="btn btn-primario" style="width:100%;background:var(--red);" onclick="confirmarCancelacion()">Sí, cancelar</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:6px;" onclick="cerrarModal('modal-cancelar')">No</button>
+  </div>
+</div>
+{% endblock %}
+{% block script %}<script src="{{ url_for('static', filename='pedidos.js') }}"></script>{% endblock %}

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block titulo %}Alitas Mix{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+  <nav class="sidebar">
+    <div class="marca">
+      <h1>🐔 {{ negocio.nombre }}</h1>
+      <p>{{ negocio.eslogan }}</p>
+    </div>
+    <div class="nav">
+      <a href="{{ url_for('inicio') }}" class="{{ 'activo' if request.endpoint == 'inicio' }}">🏠 <span class="etiqueta">Inicio</span></a>
+      <a href="{{ url_for('pos') }}" class="{{ 'activo' if request.endpoint == 'pos' }}">🧾 <span class="etiqueta">Nuevo pedido</span></a>
+      <a href="{{ url_for('pedidos') }}" class="{{ 'activo' if request.endpoint == 'pedidos' }}">📋 <span class="etiqueta">Pedidos</span></a>
+      <a href="{{ url_for('mesas') }}" class="{{ 'activo' if request.endpoint == 'mesas' }}">🍽 <span class="etiqueta">Mesas</span></a>
+      <a href="{{ url_for('cocina') }}" target="_blank">🖥 <span class="etiqueta">Cocina (KDS)</span></a>
+      {% if usuario and usuario.rol == 'administrador' %}
+      <a href="{{ url_for('inventario') }}" class="{{ 'activo' if request.endpoint == 'inventario' }}">📦 <span class="etiqueta">Inventario</span></a>
+      <a href="{{ url_for('reportes') }}" class="{{ 'activo' if request.endpoint == 'reportes' }}">📊 <span class="etiqueta">Reportes</span></a>
+      <a href="{{ url_for('cuadre') }}" class="{{ 'activo' if request.endpoint == 'cuadre' }}">💵 <span class="etiqueta">Cuadre de Caja</span></a>
+      <a href="{{ url_for('usuarios') }}" class="{{ 'activo' if request.endpoint == 'usuarios' }}">👥 <span class="etiqueta">Usuarios</span></a>
+      {% endif %}
+    </div>
+    {% if usuario %}
+    <div class="usuario-box">
+      <div class="nombre">{{ usuario.nombre }}</div>
+      <div class="rol">{{ usuario.rol }}</div>
+      <a href="{{ url_for('logout') }}">Cerrar sesión</a>
+    </div>
+    {% endif %}
+  </nav>
+  <main class="contenido">
+    {% block contenido %}{% endblock %}
+  </main>
+</div>
+{% block script %}{% endblock %}
+</body>
+</html>
